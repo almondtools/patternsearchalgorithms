@@ -3,6 +3,7 @@
                 <head>
                   <meta charset="utf-8"/>
               <meta name="viewport" content="width=device-width, user-scalable=yes"/>
+              <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt"/>
               <meta name="google-site-verification" content="zi2eDd9lPMxUKII5BagZe7uZLJdM-xwB3MYmn7At8m4"/>
               <meta name="google-site-verification" content="1tr9mxi3jNPA21quNokfjk011xmqU4KEYwxceZ4nPQg"/>
               <meta name="msvalidate.01" content="126AC9C6E2D2542FF635FD81D91FBF19"/>
@@ -10,89 +11,113 @@
               <link rel="stylesheet" href="custom.css"/>
               <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/default.min.css"/>
                   <title>PatternSearchAlgorithms - Efficient Regular Expression Search and Matching in Java</title>
-      <meta name="description" content="PatternSearchAlgorithms provides highly efficient algorithms for pattern (regular expression) search. PatternSearchAlgorithms supports search in Strings, char-arrays, byte-arrays, InputStreams, Readers and Buffers."/>
-      <meta name="keywords" content="pattern matching,pattern search,regular expression,dfa,nfa,algorithm,Java,efficient,performance"/>
-      <link rel="canonical" href="http://patternsearchalgorithms.amygdalum.net"/>
+      <meta name="description" content="PatternSearchAlgorithms provides efficient regular expression matching and search in Java using deterministic finite automata (DFA), with a match time linear in the length of the text. It searches Strings, char providers (e.g. Readers), byte arrays and byte providers (e.g. InputStreams) in a configurable charset."/>
+      <meta name="keywords" content="pattern matching,pattern search,regular expression,regex,dfa,nfa,finite automaton,algorithm,Java,efficient,performance"/>
+      <link rel="canonical" href="https://patternsearchalgorithms.amygdalum.net/"/>
   </head>
             <body>
                     <header>
                               <nav class="navbar navbar-dark bg-dark navbar-expand-sm" role="navigation">
     <div class="container-fluid">            <div class="navbar-header">        <button type="button" class="navbar-toggler" data-toggle="collapse" data-target=".navbar-collapse">            <span class="navbar-toggler-icon"></span></button>
-        <a href="download.html" class="navbar-brand">Pattern Search Algorithms</a></div>
+        <a href="index.html" class="navbar-brand">Pattern Search Algorithms</a></div>
             <div class="collapse navbar-collapse"><ul class="navbar-nav">        <li class="nav-item active"><a class="nav-link" href="index.html">Home</a></li>
         <li class="nav-item"><a class="nav-link" href="download.html">Get it!</a></li>
         <li class="nav-item"><a class="nav-link" href="license.html">License</a></li></ul></div></div>
   </nav>
                       <div class="jumbotron"><div class="container">        <h1>Pattern Search Algorithms</h1>
-        <p>PatternSearchAlgorithms provides highly efficient algorithms for pattern (regular expression) search. PatternSearchAlgorithms supports search in Strings, char-arrays, byte-arrays, InputStreams, Readers and Buffers.</p>
+        <p>PatternSearchAlgorithms provides efficient regular expression matching and search in Java using deterministic finite automata (DFA), with a match time linear in the length of the text. It searches Strings, char providers (e.g. Readers), byte arrays and byte providers (e.g. InputStreams) in a configurable charset.</p>
         <p><a href="download.html" class="btn btn-primary">Get Pattern Search Algorithms</a> <a href="https://github.com/almondtools/patternsearchalgorithms" class="btn btn-light">Github</a></p></div></div>
   </header>
               <main>
     <div class="container">              <section class="page-section">
             <h2>Why should I use Pattern Search Algorithms?</h2>
               <section class="page-section">
-            <div class="row">            <div class="order-2 col-lg-4">            </div>
-            <div class="order-1 col-lg-8">                <p>                    PatternSearchAlgorithms provides high efficient regular expression search and matching through using a deterministic finite automaton (DFA). 
-                    It does not provide features as group capturing, matching modes or backreferences. It is just efficient for complex patterns and large texts. 
-                    The match time of such an automaton is linear dependent on the number of chars to match (<strong>O(n)</strong>, where n = number of chars to match).
-
-                    Common regex packages (as provided by the JDK) use nondeterministic automatons (NFA) to capture the regular expression, allowing several special 
-                    features but implying low performance on complex patterns and large texts. The match time of an NFA based solution is dependent on the nodes in 
-                    the automaton and the chars to match (<strong>O(m<sup>2n</sup>)</strong>, where m = number of automaton nodes, n = number of chars to match).</p></div></div>
+            <div class="row">            <div class="order-2 col-lg-4">                    <div class="card info-card">        <div class="card-header"><h4 class="panel-title">When to use which?</h4></div>
+        <div class="card-body">                    Use     <code >java.util.regex</code>: <ul>                        <li>if the expression is short and simple</li>
+                        <li>if the expression is matched only a few times</li>
+                        <li>if the expression is created often (e.g. in a loop)</li>
+                        <li>if you need backreferences, lookarounds, anchors, inline flags or case-insensitive matching</li></ul>
+                    Use PatternSearchAlgorithms: <ul>                        <li>if the expression is long or complex</li>
+                        <li>if the expression is matched many times</li>
+                        <li>if the expression is created once and applied often</li>
+                        <li>if the text is large</li></ul></div></div></div>
+            <div class="order-1 col-lg-8">                <p>                    PatternSearchAlgorithms provides highly efficient regular expression search and matching by using a deterministic finite automaton (DFA).
+                    It does not provide features such as backreferences, lookaheads/lookbehinds, anchors, inline flags or case-insensitive matching. It is just efficient for complex patterns and large texts.
+                    The match time of such an automaton depends linearly on the number of chars to match (<strong>O(n)</strong>, where n = number of chars to match) - independent of the complexity of the pattern.</p>
+                <p>                    Common regex packages (as provided by the JDK) use nondeterministic automatons (NFA) to capture the regular expression, allowing several special
+                    features but implying low performance on complex patterns and large texts. The match time of an NFA based solution depends on the nodes in
+                    the automaton and the chars to match (<strong>O(m*n)</strong> for a simulation of the NFA, where m = number of automaton nodes, n = number of chars to match),
+                    backtracking implementations (as     <code >java.util.regex</code>) may even need exponential time in the worst case.</p>
+                <p>                    The price for this is the compile time: creating and optimizing a DFA takes considerably longer than compiling a     <code >java.util.regex.Pattern</code>.
+                    After this initial effort the execution time no longer depends on the complexity of the pattern.</p></div></div>
   </section>
   </section>
               <section class="page-section">
             <h2>Usage</h2>
             <div class="row">        <div class="order-2 col-lg-4">                <div class="card info-card">        <div class="card-header"><h4 class="panel-title">Available PatternOptions:</h4></div>
-        <div class="card-body">                    <code >Pattern.compile</code> allows us to pass a varargs argument of     <code >PatternOption</code>s. The current available options are: <ul>                    <li>    <code >OptimizationTarget.MATCH</code> for fast matching and     <code >OptimizationTarget.SEARCH</code> for fast searching</li>  
-                    <li>    <code >RegexOption.DOTALL</code> to make the dot match all characters (by default it does not match line endings)</li>  
-                    <li>    <code >CharsetOption</code> to specify the charset to be matched</li>
-                    <li>    <code >SearchMode</code> to specify the search variant (default is longest non overlapping)</li></ul>    </div></div></div>
+        <div class="card-body">                    <code >Pattern.compile</code> accepts a varargs argument of     <code >PatternOption</code>s (package     <code >net.amygdalum.patternsearchalgorithms.pattern</code>). The currently available options are: <ul>                    <li>    <code >OptimizationTarget.MATCH</code> (default) for fast matching and     <code >OptimizationTarget.SEARCH</code> for fast searching - both targets support matching and searching</li>
+                    <li>    <code >RegexOption.DOT_ALL</code> to make the dot match all characters (by default it does not match line endings)</li>
+                    <li>    <code >new CharsetOption(charset)</code> to match bytes (    <code >byte[]</code> or     <code >ByteProvider</code>) in the given charset instead of chars (    <code >start()</code>/    <code >end()</code> are then byte positions)</li>
+                    <li>    <code >SearchMode</code> to specify the search variant:     <code >LONGEST_NON_OVERLAPPING</code> (default),     <code >LONGEST_WITH_OVERLAP</code>,     <code >FIRSTMATCH_NON_OVERLAPPING</code> or     <code >ALL</code></li></ul></div></div></div>
         <div class="order-1 col-lg-8">            <h3>Matching Patterns:</h3>
             <p>                Matching regular expressions is similar to matching with the JDK. Just use     <code >Pattern.compile</code> with     <code >OptimizationTarget.MATCH</code>.
-                
-                    <div><pre><code class="java"> Pattern pattern = Pattern.compile(&quot;(more|less) efficient&quot;, OptimizationTarget.MATCH);
- 
- Matcher matcher = pattern.matcher(&quot;more efficient&quot;);
- System.out.prinltn(&quot;matches: &quot; + matcher.matches()); // matches:true
- 
- ...
- 
- Matcher matcher = pattern.matcher(&quot;patternsearchalgorithms is more efficient than java.util.regex&quot;);
- System.out.prinltn(&quot;matches: &quot; + matcher.matches()); // matches:false</code></pre></div></p></div></div>
-            <div class="row">        <div class="order-2 col-lg-4">        </div>
+
+                    <div><pre><code class="java">Pattern pattern = Pattern.compile(&quot;(more|less) efficient&quot;, OptimizationTarget.MATCH);
+
+Matcher matcher = pattern.matcher(&quot;more efficient&quot;);
+System.out.println(&quot;matches: &quot; + matcher.matches()); // matches: true
+
+...
+
+Matcher matcher = pattern.matcher(&quot;patternsearchalgorithms is more efficient than java.util.regex&quot;);
+System.out.println(&quot;matches: &quot; + matcher.matches()); // matches: false</code></pre></div></p>
+            <p>                    <code >matcher.prefixes()</code> checks whether the pattern matches a prefix of the input (e.g. it returns     <code >true</code> for the input "more efficient than java.util.regex").</p></div></div>
+            <div class="row">        <div class="order-2 col-lg-4">                <div class="card info-card">        <div class="card-header"><h4 class="panel-title">Supported Syntax:</h4></div>
+        <div class="card-body">                PatternSearchAlgorithms supports the regular expression syntax of <a href="https://github.com/almondtools/regexparser">RegexParser</a>: <ul>                    <li>single characters, escaped special characters and the dot (    <code >.</code>)</li>
+                    <li>character classes (    <code >[a-z]</code>,     <code >[^abc]</code>) and predefined classes for digits, word characters (without     <code >_</code>) and white space (space, tab, CR, LF)</li>
+                    <li>concatenation, alternatives (    <code >x|y</code>) and groups (    <code >(x)</code>)</li>
+                    <li>repetitions (    <code >?</code>,     <code >*</code>,     <code >+</code>,     <code >x{2,4}</code>)</li></ul>
+                Not supported (such syntax is not rejected but read as literal characters): backreferences, lookaheads/lookbehinds, non-capturing groups and inline flags, anchors, reluctant or possessive quantifiers.</div></div></div>
         <div class="order-1 col-lg-8">            <h3>Searching Patterns:</h3>
-            <p>                Searching regular expressions is similar to matching with the JDK. Just use     <code >Pattern.compile</code> with     <code >OptimizationTarget.SEARCH</code>.
-                
-                    <div><pre><code class="java"> Pattern pattern = Pattern.compile(&quot;(more|less) efficient&quot;, OptimizationTarget.SEARCH);
- 
- Finder matcher = pattern.matcher(&quot;patternsearchalgorithms is more efficient than java.util.regex&quot;);
- while (matcher.find()) {
-     System.out.println(&quot;found text = &quot; + matcher.match.text()); // found text = more efficient
-     System.out.println(&quot;at = &quot; + matcher.match.start()); // at = 27
-     System.out.println(&quot;to = &quot; + matcher.match.end()); // to = 14
- }
- 
- ...
- 
- Finder matcher = pattern.matcher(&quot;patternsearchalgorithms is more efficient than java.util.regex&quot;);
- for (Match match : matcher.findAll()) {
-     System.out.println(&quot;found text = &quot; + match.text()); // found text = more efficient
-     System.out.println(&quot;at = &quot; + match.start()); // at = 27
-     System.out.println(&quot;to = &quot; + match.end()); // to = 14
- }</code></pre></div></p></div></div>
+            <p>                Searching regular expressions is similar to searching with the JDK. Just use     <code >Pattern.compile</code> with     <code >OptimizationTarget.SEARCH</code> and call     <code >find()</code> on the     <code >Matcher</code>.
+
+                    <div><pre><code class="java">Pattern pattern = Pattern.compile(&quot;(more|less) efficient&quot;, OptimizationTarget.SEARCH);
+
+Matcher matcher = pattern.matcher(&quot;patternsearchalgorithms is more efficient than java.util.regex&quot;);
+while (matcher.find()) {
+    System.out.println(&quot;found text = &quot; + matcher.group()); // found text = more efficient
+    System.out.println(&quot;at = &quot; + matcher.start()); // at = 27
+    System.out.println(&quot;to = &quot; + matcher.end()); // to = 41
+}</code></pre></div></p>
+            <h3>Capturing Groups:</h3>
+            <p>                Groups are computed lazily, i.e. only if requested with     <code >group(int)</code>,     <code >start(int)</code> or     <code >end(int)</code>:
+
+                    <div><pre><code class="java">Matcher matcher = pattern.matcher(&quot;patternsearchalgorithms is more efficient than java.util.regex&quot;);
+if (matcher.find()) {
+    System.out.println(&quot;group 1 = &quot; + matcher.group(1)); // group 1 = more
+    System.out.println(&quot;at = &quot; + matcher.start(1)); // at = 27
+    System.out.println(&quot;to = &quot; + matcher.end(1)); // to = 31
+}</code></pre></div></p>
+            <h3>Searching Bytes and Streams:</h3>
+            <p>                A pattern compiled without     <code >CharsetOption</code> searches chars:     <code >String</code>s or     <code >CharProvider</code>s (e.g.     <code >StringCharProvider</code>,
+                    <code >ReaderCharProvider</code> from package     <code >net.amygdalum.util.io</code>). A pattern compiled with     <code >new CharsetOption(charset)</code> searches bytes:
+                    <code >byte[]</code> or     <code >ByteProvider</code>s (e.g.     <code >StringByteProvider</code>,     <code >StreamByteProvider</code> for     <code >InputStream</code>s).
+                Only the provider inputs are restricted (the wrong kind throws an     <code >UnsupportedOperationException</code>): a char pattern also accepts     <code >byte[]</code> (decoded as UTF-8),
+                a byte pattern also accepts     <code >String</code>s (encoded with the charset). With     <code >CharsetOption</code>,     <code >start()</code> and     <code >end()</code> are byte positions.</p></div></div>
   </section>
               <section class="page-section">
             <h2>Benchmarks</h2>
-        <div class="row">            <div class="col-lg-8">                    <p>        To keep track of the performance of each algorithm we created the benchmark project <a href="https://github.com/almondtools/regexbench/">RegexBench</a>.</p>
-    <p>        <strong>RegexBench</strong> compares all available algorithms (of <strong>Pattern Search Algorithms</strong> and other libraries) is planned to benchmark regular expression search
-        in realistic scenarios.</p> </div>
+        <div class="row">            <div class="col-lg-8">                    <p>        To keep track of the performance of PatternSearchAlgorithms we created the benchmark project <a href="https://github.com/almondtools/regexbench/">RegexBench</a>.</p>
+    <p>        <strong>RegexBench</strong> is a JMH benchmark comparing <strong>Pattern Search Algorithms</strong> with other regular expression packages (    <code >java.util.regex</code>, jregex, dk.brics.automaton, re2j, rexlex and DFA-Regex).
+        It measures the time for compiling a regular expression and the time for searching it. It does not only check the performance but also the correctness of the results:
+        each benchmark fails if the expected number of matches is not found.</p>
+    <p>        As expected, DFA based packages need more time for compiling and are faster on searching, while NFA based packages (as     <code >java.util.regex</code>) are quick in compiling, but slower in searching.</p></div>
             <div class="col-lg-4">            </div></div>
   </section>
               <section class="page-section">
             <div class="row">            <div class="order-2 col-lg-4">            </div>
             <div class="order-1 col-lg-8">                <h2>Authors</h2>
-                <p><a href="http://www.amygdalum.net">Stefan Mandel</a></p></div></div>
+                <p><a href="https://www.amygdalum.net">Stefan Mandel</a></p></div></div>
   </section></div>
   </main>
               <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>

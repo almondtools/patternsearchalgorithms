@@ -1,0 +1,73 @@
+# Pattern Search Algorithms
+
+> PatternSearchAlgorithms is a Java library for matching and searching regular expressions with deterministic finite automata (DFA). The match/search time is linear in the length of the text (O(n)) and independent of the complexity of the pattern, which makes it fast for complex patterns, large texts and patterns that are applied many times. In exchange, compiling a pattern takes considerably longer than with `java.util.regex`, and some regex features (backreferences, lookarounds, anchors, flags) are not supported.
+
+Key concepts (package `net.amygdalum.patternsearchalgorithms.pattern`):
+
+- `Pattern.compile(String regex, PatternOption... options)` compiles a pattern (expensive - compile once, reuse often).
+- `pattern.matcher(input)` returns a `Matcher` for one input. Inputs: `String`, `CharProvider`, `byte[]` or `ByteProvider` (providers from the dependency compilerutils, package `net.amygdalum.util.io`, e.g. `StringCharProvider`, `ReaderCharProvider`, `StringByteProvider`, `StreamByteProvider`). A pattern compiled without `CharsetOption` rejects `ByteProvider` input, a pattern compiled with `CharsetOption` rejects `CharProvider` input (`UnsupportedOperationException`).
+- `Matcher` (an interface, not `java.util.regex.Matcher`): `matches()` (whole input), `prefixes()` (a prefix of the input), `find()` (next match), `start()`, `end()` (exclusive, as `long`), `group()`, and for capturing groups `group(int)`, `start(int)`, `end(int)`. Groups are computed lazily on request. There is no `findAll()`; loop over `find()`.
+
+Options (`PatternOption`):
+
+- `OptimizationTarget.MATCH` (default) optimizes for `matches()`, `OptimizationTarget.SEARCH` optimizes for `find()`; both targets support all operations.
+- `RegexOption.DOT_ALL`: `.` also matches line terminators.
+- `new CharsetOption(Charset)`: match bytes in the given charset instead of chars; `start()`/`end()` are then byte positions.
+- `SearchMode.LONGEST_NON_OVERLAPPING` (default), `SearchMode.LONGEST_WITH_OVERLAP`, `SearchMode.FIRSTMATCH_NON_OVERLAPPING`, `SearchMode.ALL`: which matches `find()` reports.
+
+Minimal example:
+
+```java
+import net.amygdalum.patternsearchalgorithms.pattern.Matcher;
+import net.amygdalum.patternsearchalgorithms.pattern.OptimizationTarget;
+import net.amygdalum.patternsearchalgorithms.pattern.Pattern;
+
+Pattern pattern = Pattern.compile("(more|less) efficient", OptimizationTarget.SEARCH);
+Matcher matcher = pattern.matcher("patternsearchalgorithms is more efficient than java.util.regex");
+while (matcher.find()) {
+    String text = matcher.group(); // "more efficient"
+    long start = matcher.start();  // 27
+    long end = matcher.end();      // 41
+    String group1 = matcher.group(1); // "more"
+}
+
+boolean matches = Pattern.compile("(more|less) efficient").matcher("more efficient").matches(); // true
+```
+
+Supported regex syntax (that of [RegexParser](https://github.com/almondtools/regexparser)):
+
+- single characters and escapes (`\n`, `\t`, `\r`, `\f`, `\\`, `\` + a special character), `.` (no line terminators unless `DOT_ALL`)
+- character classes `[abc]`, `[^abc]`, `[a-z]`, predefined classes `\d`, `\D`, `\s`, `\S`, `\w`, `\W` (`\w` = `[a-zA-Z0-9]` without `_`, `\s` = space, `\t`, `\r`, `\n`)
+- concatenation, alternatives `x|y`, groups `(x)` (capturing, numbered from 1)
+- repetitions `?`, `*`, `+`, `x{2}`, `x{2,4}`, `x{,4}`, `x{2,}`
+- NOT supported (and mostly NOT rejected - such syntax is silently treated as literal characters): backreferences, lookaheads/lookbehinds, non-capturing groups and inline flags `(?...)`, anchors (`^`, `$`, `\b`), reluctant/possessive quantifiers, `\uhhhh`/`\xhh` escapes; `\p{...}` classes fail to compile. Case-insensitive matching is not available as an option.
+
+Requirements and limitations:
+
+- Java 8 or later. Depends on `net.amygdalum:regexparser` and `net.amygdalum:compilerutils` (transitive Maven dependencies).
+- Use `java.util.regex` instead for short/simple patterns, patterns compiled often (e.g. in a loop) or matched only a few times, or if unsupported features are needed.
+- Match semantics are leftmost-longest (POSIX-like) by default, so results can differ from `java.util.regex` (which is leftmost-first).
+
+## Documentation
+
+- [Overview and examples](https://patternsearchalgorithms.amygdalum.net/): why DFA matching, usage examples for matching, searching and groups, options, supported syntax, benchmarks
+- [Download and Maven coordinates](https://patternsearchalgorithms.amygdalum.net/download.html): jar, javadoc and sources downloads and the Maven dependency
+- [README](https://github.com/almondtools/patternsearchalgorithms/blob/master/README.md): project overview, examples, DFA vs. NFA comparison
+- [RegexParser syntax](https://github.com/almondtools/regexparser/blob/master/README.md): the supported regular expression syntax in detail
+
+## Maven
+
+```xml
+<dependency>
+    <groupId>net.amygdalum</groupId>
+    <artifactId>patternsearchalgorithms</artifactId>
+    <version>1.5.0</version>
+</dependency>
+```
+
+## Optional
+
+- [License](https://patternsearchalgorithms.amygdalum.net/license.html): GNU Lesser General Public License (Version 3)
+- [Source code](https://github.com/almondtools/patternsearchalgorithms)
+- [Benchmarks (RegexBench)](https://github.com/almondtools/regexbench)
+- [Sitemap](https://patternsearchalgorithms.amygdalum.net/sitemap.xml)
